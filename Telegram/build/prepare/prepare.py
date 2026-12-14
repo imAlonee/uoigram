@@ -2098,7 +2098,7 @@ win_mac:
 # flushes a cache whose generated source the CI prune had already deleted.
 # The wallet-engine patch rewrites those sources, so it is a dependency here.
 stage('tdesktop_rust', """
-version: 2.""" + tlottieRevision + '.' + walletEngineRevision + """
+version: 3.""" + tlottieRevision + '.' + walletEngineRevision + """
 depends:patches/wallet-engine.patch
 win:
     SET "RUSTUP_HOME=%THIRDPARTY_DIR%\\rust\\rustup"
@@ -2117,6 +2117,8 @@ winarm:
     SET "RUST_TARGET=aarch64-pc-windows-msvc"
     SET "RUST_BUILD_STD="
 win:
+    # The pinned wallet-engine requires yanked serde 1.0.229. Fix warm and fresh checkouts.
+    python -c "from pathlib import Path; p=Path('wallet-engine/Cargo.toml'); s=p.read_bytes(); assert s.count(b'=1.0.229') + s.count(b'=1.0.230') == 1; p.write_bytes(s.replace(b'=1.0.229', b'=1.0.230'))"
     cargo new --lib --vcs none tdesktop_rust
     cd tdesktop_rust
     echo pub use ::tlottie;> src\\lib.rs
